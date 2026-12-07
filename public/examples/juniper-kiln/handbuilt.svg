@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title">
+  <title id="title">Illustrated breakfast ceramics, viewed from above</title>
+  <defs>
+    <pattern id="linens" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0h7v7" fill="none" stroke="#f1d5ba" opacity=".16"/></pattern>
+    <radialGradient id="plate"><stop stop-color="#dbba93"/><stop offset=".78" stop-color="#e8c8a0"/><stop offset="1" stop-color="#c49067"/></radialGradient>
+    <radialGradient id="cup"><stop stop-color="#263d33"/><stop offset=".77" stop-color="#3c5b4d"/><stop offset="1" stop-color="#758c73"/></radialGradient>
+  </defs>
+  <path fill="#a98369" d="M0 0h800v600H0z"/>
+  <path fill="#cfb08d" d="M52 0h591L466 600H0V245z"/>
+  <path fill="url(#linens)" d="M52 0h591L466 600H0V245z"/>
+  <path d="M62 0 0 247m631-247L457 600M75 0 0 287m619-287L445 600" stroke="#efd4b1" stroke-width="3" opacity=".64"/>
+  <ellipse cx="341" cy="333" rx="189" ry="185" fill="#765140" opacity=".29"/>
+  <path fill="url(#plate)" d="M501 313c0 105-63 192-169 194-111 3-200-92-198-189 2-103 83-185 189-185 104 0 178 70 178 180z"/>
+  <path fill="#eaccaa" stroke="#b48568" stroke-width="4" d="M469 314c-3 88-55 151-136 157-91 4-158-66-157-151 1-78 61-147 148-150 83-2 146 65 145 144z"/>
+  <path fill="none" stroke="#b8886d" opacity=".52" stroke-width="3" d="M198 324c4-69 56-126 125-126 77 0 118 51 122 113m-215 78c49 46 107 58 164 19"/>
+  <path d="M604 156c10-43 45-50 60-26 14 27-19 50-47 52" fill="none" stroke="#506d56" stroke-width="14"/>
+  <ellipse cx="563" cy="188" rx="80" ry="77" fill="#745141" opacity=".3"/>
+  <circle cx="548" cy="171" r="76" fill="#70896c"/><circle cx="548" cy="171" r="66" fill="url(#cup)"/>
+  <path fill="none" stroke="#88a07c" stroke-width="3" d="M501 182c-7-32 12-60 40-65"/>
+  <path fill="#92482f" d="M606 380c9-17 42-57 62-68 27-15 54 7 47 29-10 35-63 49-92 60-6 3-11 7-15 13l-77 119c-8 12-22 5-15-8l75-126c4-7 9-12 15-19z"/>
+  <path fill="#c47956" d="M618 382c13-25 45-60 61-62 16-3 24 7 20 18-7 19-34 34-81 44z"/>
+  <path d="M651 26 737 84M677 20l73 49" stroke="#eed1b1" stroke-width="2" opacity=".58"/>
+</svg>

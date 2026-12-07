@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 600" role="img" aria-labelledby="title">
+  <title id="title">Illustrated stoneware on a terracotta shelf</title>
+  <defs>
+    <linearGradient id="wall" x2=".85" y2="1"><stop stop-color="#e9c7a9"/><stop offset="1" stop-color="#ca9777"/></linearGradient>
+    <linearGradient id="dark"><stop stop-color="#29483e"/><stop offset=".6" stop-color="#517364"/><stop offset="1" stop-color="#335649"/></linearGradient>
+    <linearGradient id="cream"><stop stop-color="#ae895f"/><stop offset=".64" stop-color="#e5cba2"/><stop offset="1" stop-color="#f6dbad"/></linearGradient>
+    <linearGradient id="rust"><stop stop-color="#883e30"/><stop offset=".65" stop-color="#b36649"/><stop offset="1" stop-color="#ca8560"/></linearGradient>
+    <pattern id="grit" width="29" height="23" patternUnits="userSpaceOnUse"><path d="M1 9h1m4 9h1m13-13h1m5 9h1m-17-5h1m2 6h1" stroke="#57372e" stroke-width="1" opacity=".19"/></pattern>
+  </defs>
+  <path fill="url(#wall)" d="M0 0h1050v600H0z"/>
+  <path fill="#e9b893" d="M206 434V198a328 328 0 01656 0v236z"/>
+  <path fill="#f5cfaa" opacity=".55" d="M239 434V202a276 276 0 01552 0v232z"/>
+  <path fill="#c28767" d="M0 425h1050v175H0z"/>
+  <path fill="#a8654c" d="M0 489h1050v111H0z"/>
+  <path fill="#e0a27b" d="M0 484h1050v7H0z"/>
+  <ellipse cx="539" cy="467" rx="330" ry="27" fill="#854833" opacity=".28"/>
+  <path fill="url(#cream)" d="M657 274c74-7 123-59 209-48-11 77-65 139-159 151z"/>
+  <path d="M723 333c28-46 73-71 134-95m-79 36 48-4m-59 15 11-25m-38 53 59-11" stroke="#8f7056" stroke-width="3" fill="none" opacity=".65"/>
+  <path fill="url(#dark)" d="M491 184c3 41-2 51-27 73-39 34-49 102-29 163 8 26 36 39 85 39s75-14 83-39c19-60 9-129-28-163-24-22-31-37-28-73z"/>
+  <ellipse cx="519" cy="184" rx="29" ry="7" fill="#779383"/><ellipse cx="519" cy="185" rx="22" ry="4" fill="#243d33"/>
+  <path d="M444 374c-2-47 13-83 48-110m-30 162c15 14 41 18 65 17" stroke="#9fae89" stroke-width="4" opacity=".39" fill="none"/>
+  <path d="M525 181c-3-61-28-97-64-123m66 119c9-67 29-103 58-132m-59 111c-24-39-47-52-82-60m86 58c19-23 43-38 68-40" stroke="#506557" stroke-width="3" fill="none"/>
+  <path fill="#5f7258" d="M462 61c-32-7-50-26-55-43 27 3 52 17 55 43zm25 23c-30 1-50-3-67-16 31-8 56-2 67 16zm22 37c-28-9-48-27-48-44 28 10 44 23 48 44zm52-32c-1-30 20-51 42-55-10 26-25 47-42 55zm-15 28c18-28 44-31 64-31-13 18-38 32-64 31zm-100-21c-23 9-42 1-55-13 23-5 41-2 55 13zm152 18c21-17 41-19 60-11-20 13-43 17-60 11z"/>
+  <path d="M350 361c57-22 70 5 56 27-9 14-29 17-49 13" fill="none" stroke="#a96347" stroke-width="13"/>
+  <path fill="url(#rust)" d="M248 346c7 69 25 108 70 108s64-40 70-108z"/><ellipse cx="318" cy="346" rx="70" ry="15" fill="#d79469"/><ellipse cx="318" cy="348" rx="61" ry="9" fill="#753f30"/>
+  <path d="M270 374c40 12 71 12 100 0m-92 26c32 10 59 10 83 0" stroke="#e4a178" stroke-width="3" fill="none" opacity=".55"/>
+  <path fill="url(#cream)" d="M641 369c14 46 32 82 96 82 56 0 77-41 90-82z"/><ellipse cx="734" cy="369" rx="94" ry="23" fill="#edcf9f"/><ellipse cx="734" cy="370" rx="80" ry="14" fill="#a68665"/>
+  <path d="M661 397c32 15 100 22 145-1m-128 20c32 14 80 15 111 0" stroke="#a6785e" stroke-width="3" fill="none" opacity=".63"/>
+  <path fill="url(#grit)" d="M0 0h1050v600H0z"/>
+  <path d="M95 508h860" stroke="#c88761" stroke-opacity=".55" stroke-width="2"/>
+</svg>

@@ -1,4 +1,4 @@
-import { brandTones, callToActions, visualStyles, type BusinessService, type Testimonial, type WebsiteProjectInput, type WorkSample } from "@/lib/website-types";
+import { brandTones, callToActions, layoutFamilies, visualStyles, type BusinessService, type Testimonial, type WebsiteProjectInput, type WorkSample } from "@/lib/website-types";
 
 export type ProjectValidationResult = { valid: true; services: BusinessService[]; workSamples: WorkSample[]; testimonials: Testimonial[] } | { valid: false; message: string; workSampleErrors?: Record<string, string> };
 
@@ -55,6 +55,7 @@ export function validateProjectInput(input: WebsiteProjectInput): ProjectValidat
     return { valid: false, message: "Please complete or remove the highlighted work samples.", workSampleErrors };
   }
   if (testimonials.some((testimonial) => !testimonial.customerName || !testimonial.testimonialText || (testimonial.rating && (!/^\d+$/.test(testimonial.rating) || Number(testimonial.rating) < 1 || Number(testimonial.rating) > 5)))) return { valid: false, message: "Each testimonial needs a customer name and quote; ratings must be between 1 and 5." };
+  if (input.layoutFamily !== undefined && !layoutFamilies.includes(input.layoutFamily)) return { valid: false, message: "Select one of the available website layouts." };
   if (!visualStyles.includes(input.visualStyle) || !brandTones.includes(business.tone) || !callToActions.includes(business.callToAction)) return { valid: false, message: "One or more selected options are invalid." };
   return { valid: true, services, workSamples, testimonials };
 }

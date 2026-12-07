@@ -9,8 +9,9 @@ import { validateGeneratedContent } from "@/lib/generated-content";
 import { assertContentGroundedInProject } from "@/lib/content-grounding";
 import { requireAdmin, requireProjectAccess, requireUser } from "@/lib/access";
 import { normalizePublicSlug, slugCandidate, validatePublicSlug } from "@/lib/public-slug";
+import { readSitePages, validateSitePages } from "@/lib/site-pages";
 import { toPublicSite } from "@/lib/public-site";
-import { defaultSiteSettings, defaultThemeSettings, siteSectionIds, type BrandTone, type PersistedWebsiteProject, type PrimaryCallToAction, type SiteSectionId, type SiteSettings, type StructuredWebsiteContent, type VisualStyle, type WebsiteProjectInput } from "@/lib/website-types";
+import { defaultSiteSettings, defaultThemeSettings, layoutDefaultOrders, layoutFamilies, siteSectionIds, type BrandTone, type LayoutFamily, type PersistedWebsiteProject, type PrimaryCallToAction, type SiteSectionId, type SiteSettings, type StructuredWebsiteContent, type VisualStyle, type WebsiteProjectInput } from "@/lib/website-types";
 
 type ProjectRecord = {
   userId?: string | null;
@@ -19,9 +20,27 @@ type ProjectRecord = {
   primaryCallToAction: string; secondaryCallToAction: string | null; visualStyle: string; slug: string; status: "DRAFT"; seoTitle?: string | null; seoDescription?: string | null; socialImageUrl?: string | null; allowIndexing?: boolean; domain?: { hostname: string; status: string } | null; services: Array<{ name: string; description: string; notes: string | null; position: number }>; workSamples: Array<{ id: string; mediaType: "IMAGE" | "VIDEO"; mediaUrl: string; title: string; description: string; serviceCategory: string | null; locationNote: string | null; cloudinaryPublicId: string | null; width: number | null; height: number | null; duration: number | null; format: string | null; bytes: number | null; position: number }>; testimonials: Array<{ id: string; customerName: string; testimonialText: string; serviceType: string | null; locationNote: string | null; rating: number | null; position: number }>; generatedContent: unknown; contentGeneratedAt: Date | null; siteSettings: unknown; isDemo: boolean; featured: boolean; demoTitle: string | null; demoDescription: string | null; demoSortOrder: number | null; isPublished: boolean; publishedAt: Date | null; lastPublishedAt: Date | null; publicSlug: string | null;
 };
 
+function asLayoutFamily(value: unknown): LayoutFamily {
+  return layoutFamilies.find((family) => family === value) ?? defaultSiteSettings.layoutFamily;
+}
+
+function normalizeSettings(value: unknown): SiteSettings {
+  const settings = value as Partial<SiteSettings> | null;
+  const layoutFamily = asLayoutFamily(settings?.layoutFamily);
+  const sections = (value: unknown, fallback: SiteSectionId[]) => Array.isArray(value) ? [...new Set(value.filter((section): section is SiteSectionId => siteSectionIds.includes(section)))] : [...fallback];
+  return {
+    layoutFamily,
+    hiddenSections: sections(settings?.hiddenSections, []),
+    sectionOrder: sections(settings?.sectionOrder, layoutDefaultOrders[layoutFamily]),
+    ...(settings?.sectionOrderMode === "custom" ? { sectionOrderMode: "custom" } : {}),
+    theme: { ...defaultThemeSettings, ...(settings?.theme ?? {}) },
+    pages: readSitePages(settings?.pages),
+    publishedPages: readSitePages(settings?.publishedPages),
+  };
+}
+
 function toProject(record: ProjectRecord): PersistedWebsiteProject {
-  const savedSettings = record.siteSettings as Partial<SiteSettings> | null;
-  const siteSettings: SiteSettings = { layoutFamily: savedSettings?.layoutFamily === "Conversion" || savedSettings?.layoutFamily === "Showcase" ? savedSettings.layoutFamily : "Classic", hiddenSections: (savedSettings?.hiddenSections ?? []).filter((section): section is SiteSectionId => siteSectionIds.includes(section as SiteSectionId)), sectionOrder: (savedSettings?.sectionOrder ?? defaultSiteSettings.sectionOrder).filter((section): section is SiteSectionId => siteSectionIds.includes(section as SiteSectionId)), theme: { ...defaultThemeSettings, ...(savedSettings?.theme ?? {}) } };
+  const siteSettings = normalizeSettings(record.siteSettings);
   const project: PersistedWebsiteProject = {
     isUnassignedSample: record.userId === null,
     ...createWebsiteProject({
@@ -56,8 +75,10 @@ export async function createProject(input: WebsiteProjectInput): Promise<Persist
   const user = await requireUser();
   const validated = validateProjectInput(input);
   if (!validated.valid) throw new ProjectInputValidationError(validated.message, validated.workSampleErrors);
+  const layoutFamily = asLayoutFamily(input.layoutFamily);
+  const siteSettings = { ...defaultSiteSettings, layoutFamily, sectionOrder: layoutDefaultOrders[layoutFamily] };
   const slug = `${input.business.businessName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "website"}-${crypto.randomUUID().slice(0, 8)}`;
-  const record = await prisma.websiteProject.create({ data: { ...fieldsFor(input), userId: user.id, slug, services: { create: validated.services.map((service, position) => ({ name: service.name, description: service.description, notes: service.notes || null, position })) }, workSamples: { create: validated.workSamples.map((sample, position) => ({ mediaType: sample.mediaType, mediaUrl: sample.mediaUrl, title: sample.title, description: sample.description, serviceCategory: sample.serviceCategory || null, locationNote: sample.locationNote || null, cloudinaryPublicId: sample.cloudinaryPublicId || null, width: sample.width ?? null, height: sample.height ?? null, duration: sample.duration ?? null, format: sample.format || null, bytes: sample.bytes ?? null, position })) }, testimonials: { create: validated.testimonials.map((testimonial, position) => ({ customerName: testimonial.customerName, testimonialText: testimonial.testimonialText, serviceType: testimonial.serviceType || null, locationNote: testimonial.locationNote || null, rating: testimonial.rating ? Number(testimonial.rating) : null, position })) } }, include: { services: { orderBy: { position: "asc" } }, workSamples: { orderBy: { position: "asc" } }, testimonials: { orderBy: { position: "asc" } } } } as never);
+  const record = await prisma.websiteProject.create({ data: { ...fieldsFor(input), userId: user.id, slug, siteSettings, services: { create: validated.services.map((service, position) => ({ name: service.name, description: service.description, notes: service.notes || null, position })) }, workSamples: { create: validated.workSamples.map((sample, position) => ({ mediaType: sample.mediaType, mediaUrl: sample.mediaUrl, title: sample.title, description: sample.description, serviceCategory: sample.serviceCategory || null, locationNote: sample.locationNote || null, cloudinaryPublicId: sample.cloudinaryPublicId || null, width: sample.width ?? null, height: sample.height ?? null, duration: sample.duration ?? null, format: sample.format || null, bytes: sample.bytes ?? null, position })) }, testimonials: { create: validated.testimonials.map((testimonial, position) => ({ customerName: testimonial.customerName, testimonialText: testimonial.testimonialText, serviceType: testimonial.serviceType || null, locationNote: testimonial.locationNote || null, rating: testimonial.rating ? Number(testimonial.rating) : null, position })) } }, include: { services: { orderBy: { position: "asc" } }, workSamples: { orderBy: { position: "asc" } }, testimonials: { orderBy: { position: "asc" } } } } as never);
   return toProject(record as unknown as ProjectRecord);
 }
 
@@ -86,6 +107,11 @@ async function availablePublicSlug(value: string, projectId: string, db: Prisma.
   throw new ProjectInputValidationError("We couldn’t find an available public URL. Please try a more specific one.");
 }
 
+/** The project lock also serializes saves when an administrator edits another owner's demo. */
+async function lockSitePages(tx: Prisma.TransactionClient, id: string) {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`site-pages:${id}`}, 0))::text`;
+}
+
 export async function publishProject(id: string, requestedSlug?: string) {
   const user = await requireProjectAccess(id);
   const explicit = requestedSlug !== undefined;
@@ -93,13 +119,18 @@ export async function publishProject(id: string, requestedSlug?: string) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     try {
       return await withBillingLock(user.id, async (tx) => {
-        const project = await tx.websiteProject.findUnique({ where: { id }, select: { id: true, userId: true, isDemo: true, isPublished: true, businessName: true, publicSlug: true, publishedAt: true } });
+        await lockSitePages(tx, id);
+        const project = await tx.websiteProject.findUnique({ where: { id }, select: { id: true, userId: true, isDemo: true, isPublished: true, businessName: true, publicSlug: true, publishedAt: true, siteSettings: true } });
         if (!project || !canAccessProject(user, project.userId, project.isDemo)) throw new ProjectInputValidationError("Project not found.");
         await requirePublishEntitlement(user, project, tx);
         const base = explicit ? requestedSlug! : project.publicSlug || validatePublicSlug(normalizePublicSlug(project.businessName)) || "website";
         const publicSlug = explicit ? base : await availablePublicSlug(base, id, tx);
+        const savedSettings = project.siteSettings as Partial<SiteSettings> | null;
+        const pages = validateSitePages(savedSettings?.pages);
+        if (!pages.ok) throw new ProjectInputValidationError(pages.message);
+        const siteSettings = { ...normalizeSettings(savedSettings), publishedPages: pages.pages };
         const now = new Date();
-        const record = await tx.websiteProject.update({ where: { id }, data: { isPublished: true, publicSlug, publishedAt: project.publishedAt ?? now, lastPublishedAt: now }, include: { services: { orderBy: { position: "asc" } }, workSamples: { orderBy: { position: "asc" } }, testimonials: { orderBy: { position: "asc" } } } });
+        const record = await tx.websiteProject.update({ where: { id }, data: { isPublished: true, publicSlug, publishedAt: project.publishedAt ?? now, lastPublishedAt: now, siteSettings: JSON.parse(JSON.stringify(siteSettings)) }, include: { services: { orderBy: { position: "asc" } }, workSamples: { orderBy: { position: "asc" } }, testimonials: { orderBy: { position: "asc" } } } });
         return toProject(record);
       });
     } catch (error) {
@@ -151,11 +182,22 @@ export async function getDemoProject(slug: string) {
 }
 
 export async function saveSiteContent(id: string, content: StructuredWebsiteContent, siteSettings: SiteSettings) {
-  await requireProjectAccess(id);
+  const user = await requireProjectAccess(id);
   const validated = validateGeneratedContent(content);
   if (!validated) throw new ProjectInputValidationError("Website content is incomplete or invalid.");
-  if (![siteSettings.theme.primaryColor, siteSettings.theme.accentColor, siteSettings.theme.backgroundColor, siteSettings.theme.surfaceColor, siteSettings.theme.cardColor, siteSettings.theme.textColor, siteSettings.theme.bodyTextColor, siteSettings.theme.mutedTextColor].every((color) => /^#[0-9a-fA-F]{6}$/.test(color)) || (siteSettings.theme.logoUrl && !/^https?:\/\//.test(siteSettings.theme.logoUrl))) throw new ProjectInputValidationError("Use valid six-digit HEX colors and an http or https logo URL.");
-  await prisma.websiteProject.update({ where: { id }, data: { generatedContent: JSON.parse(JSON.stringify(validated)), siteSettings: JSON.parse(JSON.stringify(siteSettings)) } as never });
+  if (!siteSettings || !siteSettings.theme || ![siteSettings.theme.primaryColor, siteSettings.theme.accentColor, siteSettings.theme.backgroundColor, siteSettings.theme.surfaceColor, siteSettings.theme.cardColor, siteSettings.theme.textColor, siteSettings.theme.bodyTextColor, siteSettings.theme.mutedTextColor].every((color) => /^#[0-9a-fA-F]{6}$/.test(color)) || (siteSettings.theme.logoUrl && !/^https?:\/\//.test(siteSettings.theme.logoUrl))) throw new ProjectInputValidationError("Use valid six-digit HEX colors and an http or https logo URL.");
+  if (!layoutFamilies.includes(siteSettings.layoutFamily)) throw new ProjectInputValidationError("Choose a supported site layout.");
+  const pages = validateSitePages(siteSettings.pages);
+  if (!pages.ok) throw new ProjectInputValidationError(pages.message);
+  await withBillingLock(user.id, async (tx) => {
+    await lockSitePages(tx, id);
+    const existing = await tx.websiteProject.findUnique({ where: { id }, select: { userId: true, isDemo: true, siteSettings: true } });
+    if (!existing || !canAccessProject(user, existing.userId, existing.isDemo)) throw new ProjectInputValidationError("Project not found.");
+    const savedSettings = normalizeSettings(existing.siteSettings);
+    const { layoutFamily, hiddenSections, sectionOrder, sectionOrderMode, theme } = normalizeSettings(siteSettings);
+    const next = { layoutFamily, hiddenSections, sectionOrder, sectionOrderMode, theme, pages: siteSettings.pages === undefined ? savedSettings.pages : pages.pages, publishedPages: savedSettings.publishedPages };
+    await tx.websiteProject.update({ where: { id }, data: { generatedContent: JSON.parse(JSON.stringify(validated)), siteSettings: JSON.parse(JSON.stringify(next)) } });
+  });
 }
 
 export async function saveDemoSettings(id: string, settings: import("@/lib/website-types").DemoSettings) {

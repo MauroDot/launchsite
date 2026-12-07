@@ -19,5 +19,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicSitePage({ params }: Props) {
   const project = await getPublicProject((await params).slug);
   if (!project) notFound();
-  return <main className="public-site"><StructuredBusinessData project={project} /><SiteRenderer project={project} trackAnalytics /><PublicPayments slug={project.publicSlug} /></main>;
+  return <main className="public-site"><StructuredBusinessData project={project} /><SiteRenderer project={project} pagesBase={`/site/${project.publicSlug}`} trackAnalytics /><PublicPayments slug={project.publicSlug} /></main>;
 }

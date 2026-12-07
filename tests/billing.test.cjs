@@ -24,7 +24,7 @@ function client(stagedAccounts = null, stagedProjects = null, stagedEvents = nul
   const pRows = () => values(projects, stagedProjects ?? new Map());
   const findAccount = (where) => aRows().find((row) => Object.entries(where).every(([k, v]) => row[k] === v));
   return {
-    $queryRaw: async (strings, key) => { assert.match(strings.join(""), /pg_advisory_xact_lock/); assert.match(key, /^billing:/); calls.push(["lock", key]); return []; },
+    $queryRaw: async (strings, key) => { assert.match(strings.join(""), /pg_advisory_xact_lock/); if (key.startsWith("billing:")) calls.push(["lock", key]); else { assert.match(key, /^site-pages:/); calls.push(["site-pages-lock", key]); } return []; },
     user: { findUnique: async ({ where }) => where.email ? actor : ["a", "b", "admin"].includes(where.id) ? { id: where.id, role: where.id === "admin" ? "ADMIN" : "USER" } : null },
   billingAccount: {
       findUnique: async ({ where }) => copy(findAccount(where) ?? null),

@@ -79,6 +79,7 @@ export async function saveSiteContentAction(id: string, content: StructuredWebsi
     revalidatePath(`/site/[slug]`, "page");
     return { ok: true, id };
   } catch (error) {
+    if (error instanceof ProjectInputValidationError) return { ok: false, error: error.message };
     console.error("Website content save failed", { projectId: id, error });
     return { ok: false, error: "We couldn't save your website edits. Your business facts were not changed." };
   }
@@ -92,6 +93,8 @@ export async function publishProjectAction(id: string, requestedSlug?: string): 
     revalidatePath("/dashboard");
     revalidatePath(`/dashboard/projects/${id}`, "layout");
     revalidatePath("/site/[slug]", "page");
+    revalidatePath("/site/[slug]/pages/[pageSlug]", "page");
+    revalidatePath("/custom-domain/[hostname]/pages/[pageSlug]", "page");
     return { ok: true, id, publicSlug: project.publicSlug };
   } catch (error) {
     if (error instanceof BillingError) return { ok: false, error: error.message, code: error.code };
@@ -107,6 +110,8 @@ export async function unpublishProjectAction(id: string): Promise<ActionResult> 
     revalidatePath("/dashboard");
     revalidatePath(`/dashboard/projects/${id}`, "layout");
     if (project.publicSlug) revalidatePath("/site/[slug]", "page");
+    revalidatePath("/site/[slug]/pages/[pageSlug]", "page");
+    revalidatePath("/custom-domain/[hostname]/pages/[pageSlug]", "page");
     return { ok: true, id, publicSlug: project.publicSlug };
   } catch {
     return { ok: false, error: "We couldn’t unpublish this website right now. Please try again." };

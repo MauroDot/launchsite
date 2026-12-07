@@ -1,3 +1,4 @@
+import { readSitePages } from "./site-pages";
 import { defaultSiteSettings, defaultThemeSettings, type WebsiteProject, type SiteSettings } from "./website-types";
 
 /** The renderer consumes website content, never a persisted project or account. */
@@ -11,7 +12,7 @@ export type PublicSite = {
   business: Pick<WebsiteProject["business"], "businessName" | "category" | "description" | "phone" | "email" | "serviceArea" | "callToAction">;
   content: WebsiteProject["content"];
   generatedContent?: WebsiteProject["generatedContent"];
-  siteSettings: SiteSettings;
+  siteSettings: Omit<SiteSettings, "publishedPages">;
   workSamples: Array<Pick<WebsiteProject["workSamples"][number], "id" | "mediaType" | "mediaUrl" | "title" | "description">>;
   testimonials: Array<Pick<WebsiteProject["testimonials"][number], "id" | "customerName" | "testimonialText">>;
 };
@@ -41,7 +42,7 @@ export function toPublicSite(project: WebsiteProject & {
       faq: g.faq.map(({ question, answer }) => ({ question, answer })),
       contact: { heading: g.contact.heading, body: g.contact.body }, seo: { title: g.seo.title, description: g.seo.description },
     } : undefined,
-    siteSettings: { layoutFamily: settings.layoutFamily, hiddenSections: [...settings.hiddenSections], sectionOrder: [...settings.sectionOrder], theme },
+    siteSettings: { layoutFamily: settings.layoutFamily, hiddenSections: [...settings.hiddenSections], sectionOrder: [...settings.sectionOrder], ...(settings.sectionOrderMode === "custom" ? { sectionOrderMode: "custom" } : {}), theme, pages: readSitePages(settings.publishedPages) },
     workSamples: project.workSamples.map((sample, index) => ({ id: `work-${index}`, mediaType: sample.mediaType, mediaUrl: sample.mediaUrl, title: sample.title, description: sample.description })),
     testimonials: project.testimonials.map((item, index) => ({ id: `testimonial-${index}`, customerName: item.customerName, testimonialText: item.testimonialText })),
   };
